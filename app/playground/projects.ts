@@ -9,7 +9,7 @@
 // Playground (app/root.tsx), and get its card (app/routes/playground.tsx).
 //
 // Plain data with no imports, so the build's config files can read it too.
-export const PLAYGROUND_PROJECTS = ['imperfecto', 'reel', 'nav-cards'] as const;
+export const PLAYGROUND_PROJECTS = ['notes-app', 'imperfecto', 'reel', 'nav-cards'] as const;
 
 export type PlaygroundProject = (typeof PLAYGROUND_PROJECTS)[number];
 
