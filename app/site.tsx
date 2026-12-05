@@ -72,7 +72,7 @@ export function pageTitle(name?: string) {
 
 /** The site's description, for search results and link previews */
 const SITE_DESCRIPTION =
-  'Erin Tozour is a product and visual designer with 20+ years of experience, leading design at healthcare startups and bringing AI into the tools care teams use every day.';
+  'Erin Tozour is a product and design lead with 20+ years of experience, leading design at healthcare startups and bringing AI into the tools care teams use every day.';
 
 /**
  * Every page's <head> tags, for its route's meta: the title (from pageTitle),
