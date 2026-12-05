@@ -44,8 +44,9 @@ export function IntroCard() {
       </RouterLink>
       <div className={styles.text}>
         <p className={styles.body}>
-          I’m a product and visual designer with 20+ years of experience. For the past 11 years, I’ve led design at
-          healthcare startups, most recently bringing AI into the tools care teams use every day.
+          I’m a product and design lead with 20+ years of experience. For the past 11 years, I’ve led design at
+          healthcare startups, working within existing systems and constraints to improve real-world workflows. Most
+          recently, I brought AI into the tools care teams use every day.
         </p>
         {/* The résumé page (/resume), in the same tab, through React Router
             like the site's other page links. Its back link returns here. */}
