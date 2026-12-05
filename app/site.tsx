@@ -98,7 +98,7 @@ export function pageMeta(name?: string, pathname?: string): MetaDescriptor[] {
     { property: 'og:title', content: title },
     { property: 'og:description', content: SITE_DESCRIPTION },
     ...(url ? [{ property: 'og:url', content: url }, { tagName: 'link', rel: 'canonical', href: url }] : []),
-    { property: 'og:image', content: `${SITE_URL}/og-image.png` },
+    { property: 'og:image', content: `${SITE_URL}/og-image.png?v=2` },
     { property: 'og:image:width', content: '1200' },
     { property: 'og:image:height', content: '630' },
     { property: 'og:image:alt', content: 'Erin Tozour, product and visual designer' },
