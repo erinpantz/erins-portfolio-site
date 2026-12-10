@@ -19,8 +19,8 @@ export interface PlaygroundItem {
 // gap="xl" (spacing/xl, the space Section puts between blocks), so each
 // thumbnail and its title read as one item with room around it. Each item is
 // a link to the project's page, through React Router, like the site's other
-// links. The title is a level 2 heading, under the page's h1. The thumbnail
-// is decorative: the link's name is the title. On hover (with a real pointer)
+// links. The title is a level 3 heading, under its Section's h2 (“Little
+// experiments”). The thumbnail is decorative: the link's name is the title. On hover (with a real pointer)
 // and keyboard focus it lifts like a ProjectCard, with Verity's focus ring;
 // with reduce motion it doesn't move.
 export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
@@ -30,7 +30,7 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
         <li key={item.slug}>
           <Link to={item.href} prefetch="intent" className={styles.project}>
             <img className={styles.thumbnail} src={item.thumbnail} alt="" width={800} height={800} decoding="async" />
-            <h2 className={styles.title}>{item.heading}</h2>
+            <h3 className={styles.title}>{item.heading}</h3>
           </Link>
         </li>
       ))}
