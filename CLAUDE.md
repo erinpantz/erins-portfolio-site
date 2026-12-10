@@ -67,13 +67,17 @@ app/
   routes.ts              which address shows which page
   routes/                one file per page; portfolio.tsx is the front page (/),
                          case-study.tsx is the template for every case study,
-                         portfolio-redirect.tsx sends the old /portfolio to /, and
+                         musing.tsx the one for every musing,
+                         portfolio-redirect.tsx sends the old /portfolio to /,
+                         musings-redirect.tsx sends /musings to /playground, and
                          not-found.tsx is Page not found (built to /404)
   site.tsx               site-wide content: nav addresses, the footer, page titles
   experience.tsx         Erin’s roles for the Profile page’s Experience section (EXPERIENCE),
                          most recent first
   caseStudies.ts         finds every case-studies/<slug>/index.mdx, and lists the ones on
                          the Portfolio page, in order (PORTFOLIO_ORDER)
+  musings.ts             finds every musings/<slug>/index.md, checks it, makes its
+                         excerpt, and lists them newest first
   NotFound.tsx           the Page not found content
   IntroCard.tsx          the Portfolio’s intro card, a site component (see “The one
                          exception” above), with IntroCard.module.css
@@ -86,8 +90,10 @@ app/
   resume/                the résumé page (route.tsx), at /resume, its image, and its
                          Download (ResumeDownload.tsx)
 case-studies/<slug>/     index.mdx, plus the images/, animations/, and videos/ it uses
+musings/<slug>/          index.md, a musing (an article on the Playground page)
 assets/                  images and illustrations shared across pages
-plugins/                 build steps, such as remarkProseRuns.ts for case studies
+plugins/                 build steps: remarkProseRuns.ts for case studies, and
+                         remarkMusing.ts for musings
 scripts/                 verity.js (switching Verity copies, and keeping it on HTTPS) and
                          preview.js
 vercel.json              Vercel's build settings (see “Hosting and deploying”)
@@ -98,7 +104,18 @@ public/                  files that need a fixed address, like the favicons, the
 - **Page titles** use `pageTitle()` from `app/site.tsx`: “Laguna Companion · Erin Tozour”, and “Erin Tozour” for the front page.
 - **The front page is the Portfolio,** at `/`. `/portfolio` is built as a redirect to `/`, so old links still work; case studies stay at `/portfolio/<slug>`.
 - **The nav** comes from Verity’s `Shell`. `app/site.tsx` sets where each link goes. The current page is worked out in `app/root.tsx`; the front page and case studies count as Portfolio.
-- **Case studies, the résumé, Playground projects, and Music use Shell's focused mode:** no nav, and a back link in the top-left corner, “Back.” A click goes back in the history when the previous page is on the site, so visitors return where they were; otherwise (a shared link, a search, a Home Screen icon) it's a link to their section: Portfolio for a case study (`/portfolio/<slug>`) and the résumé (`/resume`), Playground for a project (`/playground/<slug>`), Profile for Music (`/profile/music`). `useBackLink` in `app/root.tsx` decides which. The résumé also has Download, for its PDF, in the top-right corner (Shell's `action`). `focusedPage` and `SUBPAGES` there are the one place that decides focused pages from the address, so a new case study folder, or a new slug in `app/playground/projects.ts`, gets it automatically. They count as their section for the page loader. Every other page has the nav.
+- **Case studies, the résumé, Playground projects, musings, and Music use Shell's focused mode:** no nav, and a back link in the top-left corner, “Back.” A click goes back in the history when the previous page is on the site, so visitors return where they were; otherwise (a shared link, a search, a Home Screen icon) it's a link to their section: Portfolio for a case study (`/portfolio/<slug>`) and the résumé (`/resume`), Playground for a project (`/playground/<slug>`) and a musing (`/musings/<slug>`), Profile for Music (`/profile/music`). `useBackLink` in `app/root.tsx` decides which. The résumé also has Download, for its PDF, in the top-right corner (Shell's `action`). `focusedPage` and `SUBPAGES` there are the one place that decides focused pages from the address, so a new case study or musing folder, or a new slug in `app/playground/projects.ts`, gets it automatically. They count as their section for the page loader; musings count as Playground, since Shell has no musings section. Every other page has the nav.
+
+## Writing a musing
+
+Musings are short articles, listed newest first under “Musings” on the Playground page, each with its own page.
+
+- **One folder per musing:** `musings/<slug>/index.md`, plain Markdown (not MDX), with room for an `images/` folder later. The folder name is the address (`/musings/<slug>`), and a new folder with an `index.md` is picked up and pre-rendered automatically. `/musings` itself moves to `/playground`.
+- **Frontmatter:** `title` (required: the heading, and the browser tab's “… · Erin Tozour”), `date` as `YYYY-MM-DD` (required), and `excerpt` (optional). The build stops, naming the file, if the title is missing, the date isn't a real `YYYY-MM-DD`, or the slug is also a Playground project's.
+- **The excerpt** shows on the Playground page and in search results and link previews (`description` and `og:description`). It's the first paragraph as plain text (link text without its address, no `**`), cut when the site is built: whole if it's 200 characters or fewer, otherwise at the end of the last whole word that fits in 200, with any punctuation there removed and “…” added. To write your own, set `excerpt` in the frontmatter; it's used as written.
+- **The page:** `ArticleHeader` (the title as the page's `<h1>`, and the date), then the body in the content column. Headings in the body start at `##`.
+- **`---` becomes a Divider.** `plugins/remarkMusing.ts` splits the body at each `---` line: each part goes in a Container with Prose, with a Divider Container between them, the way case studies place Dividers (Prose has no space rule for a Divider). It also finds the first paragraph for the excerpt.
+- Links in the body are plain links, styled by Prose.
 
 ## Building a case study
 
