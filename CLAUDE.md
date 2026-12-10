@@ -115,7 +115,7 @@ Musings are short articles, listed newest first under “Musings” on the Playg
 - **The excerpt** shows on the Playground page and in search results and link previews (`description` and `og:description`). It's the first paragraph as plain text (link text without its address, no `**`), cut when the site is built: whole if it's 200 characters or fewer, otherwise at the end of the last whole word that fits in 200, with any punctuation there removed and “…” added. To write your own, set `excerpt` in the frontmatter; it's used as written.
 - **The page:** `ArticleHeader` (the title as the page's `<h1>`, and the date), then the body in the content column. Headings in the body start at `##`.
 - **`---` becomes a Divider.** `plugins/remarkMusing.ts` splits the body at each `---` line: each part goes in a Container with Prose, with a Divider Container between them, the way case studies place Dividers (Prose has no space rule for a Divider). It also finds the first paragraph for the excerpt.
-- Links in the body are plain links, styled by Prose.
+- **Links in the body open in a new tab:** the page renders each one as Verity's `Link` with `opensInNewTab` (`app/routes/musing.tsx`).
 
 ## Building a case study
 

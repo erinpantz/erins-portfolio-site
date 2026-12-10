@@ -1,4 +1,5 @@
-import { ArticleHeader, Container, Divider, Prose } from 'verity-design-system';
+import type { ComponentProps } from 'react';
+import { ArticleHeader, Container, Divider, Link, Prose } from 'verity-design-system';
 import { musingAt } from '../musings';
 import { NotFound } from '../NotFound';
 import { pageMeta } from '../site';
@@ -12,10 +13,23 @@ export const meta = ({ params, location }: Route.MetaArgs) => {
   return musing ? pageMeta(musing.title, location.pathname, musing.excerpt) : pageMeta('Page not found');
 };
 
-// Components the article's body uses without importing them. They come from
-// plugins/remarkMusing.ts, which puts the Markdown in Containers of Prose,
-// with a Divider Container for each --- line.
-const markdownComponents = { Container, Divider, Prose };
+// A link in the article's body, which goes to another site: Verity's Link,
+// opening in a new tab, so readers keep their place in the article. Link adds
+// rel="noopener noreferrer" and “(opens in a new tab)” for screen readers,
+// and looks the same as Prose's own links.
+function BodyLink({ href, children }: ComponentProps<'a'>) {
+  return (
+    <Link href={href} opensInNewTab>
+      {children}
+    </Link>
+  );
+}
+
+// What the article's body is built from, besides plain HTML. Container,
+// Divider, and Prose come from plugins/remarkMusing.ts, which puts the
+// Markdown in Containers of Prose, with a Divider Container for each ---
+// line. `a` replaces every Markdown link with BodyLink.
+const markdownComponents = { Container, Divider, Prose, a: BodyLink };
 
 // One template for every musing: ArticleHeader (the title, the page's h1, and
 // the date) in a Container, then the body, straight into Main: Containers of
