@@ -86,12 +86,23 @@ function musingFrom(slug: string, file: MusingFile): Musing {
 
 const files = import.meta.glob<MusingFile>('../musings/*/index.md', { eager: true });
 
-/** Every musing, newest first (by date, then by title) */
-export const musings: Musing[] = Object.entries(files)
-  .map(([path, file]) => musingFrom(path.split('/').at(-2)!, file))
-  .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+let checked: Musing[] | undefined;
+
+/**
+ * Every musing, newest first (by date, then by title). They're checked the
+ * first time a page asks, not when this file loads: an error while a page
+ * renders reaches the error page (app/root.tsx), which prints it in the build,
+ * so the build's message names the file. One thrown while the site's code
+ * loads shows only as a 500.
+ */
+export function allMusings(): Musing[] {
+  checked ??= Object.entries(files)
+    .map(([path, file]) => musingFrom(path.split('/').at(-2)!, file))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return checked;
+}
 
 /** The musing at a slug, or undefined if there's none */
 export function musingAt(slug: string | undefined) {
-  return musings.find((musing) => musing.slug === slug);
+  return allMusings().find((musing) => musing.slug === slug);
 }

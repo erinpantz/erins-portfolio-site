@@ -1,5 +1,5 @@
 import { ArticleItem, Section, VerticalStack } from 'verity-design-system';
-import { musings } from '../musings';
+import { allMusings } from '../musings';
 import { PlaygroundGrid } from '../PlaygroundGrid';
 import { PLAYGROUND_PROJECTS } from '../playground/projects';
 import { pageMeta } from '../site';
@@ -45,7 +45,7 @@ export default function Playground() {
       </Section>
       <Section heading="Musings" width="wide">
         <VerticalStack as="ul" gap="none" width="wide">
-          {musings.map((musing) => (
+          {allMusings().map((musing) => (
             <li key={musing.slug}>
               <ArticleItem
                 heading={musing.title}
