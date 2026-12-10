@@ -4,6 +4,7 @@ import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import { defineConfig } from 'vite';
+import { remarkMusing } from './plugins/remarkMusing.ts';
 import { remarkProseRuns } from './plugins/remarkProseRuns.ts';
 
 export default defineConfig({
@@ -11,11 +12,12 @@ export default defineConfig({
     // Case studies (.mdx) and musings (.md) become React components: .mdx as
     // MDX, .md as plain Markdown (the plugin's default, format: 'detect').
     // Their frontmatter (the data between --- lines at the top) is exported
-    // as `frontmatter`. remarkProseRuns skips everything outside case-studies/.
+    // as `frontmatter`. remarkProseRuns runs only on case-studies/, and
+    // remarkMusing only on musings/.
     {
       enforce: 'pre',
       ...mdx({
-        remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter, remarkGfm, remarkProseRuns],
+        remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter, remarkGfm, remarkProseRuns, remarkMusing],
       }),
     },
     reactRouter(),
