@@ -85,18 +85,22 @@ const SITE_DESCRIPTION =
  * Its full address, with no query string and no trailing slash (except the
  * front page, /), is og:url and the canonical link. Page not found passes no
  * pathname, so it has neither.
+ *
+ * `description` replaces the site's description (description and
+ * og:description) for a page with its own, like a musing's excerpt, so a
+ * shared article shows its own text. Every other page leaves it out.
  */
-export function pageMeta(name?: string, pathname?: string): MetaDescriptor[] {
+export function pageMeta(name?: string, pathname?: string, description = SITE_DESCRIPTION): MetaDescriptor[] {
   const title = pageTitle(name);
   const url = pathname === undefined ? undefined : SITE_URL + (pathname.replace(/\/+$/, '') || '/');
   return [
     { title },
-    { name: 'description', content: SITE_DESCRIPTION },
+    { name: 'description', content: description },
     { property: 'og:type', content: 'website' },
     { property: 'og:site_name', content: 'Erin Tozour' },
     { property: 'og:locale', content: 'en_US' },
     { property: 'og:title', content: title },
-    { property: 'og:description', content: SITE_DESCRIPTION },
+    { property: 'og:description', content: description },
     ...(url ? [{ property: 'og:url', content: url }, { tagName: 'link', rel: 'canonical', href: url }] : []),
     { property: 'og:image', content: `${SITE_URL}/og-image.png?v=2` },
     { property: 'og:image:width', content: '1200' },
