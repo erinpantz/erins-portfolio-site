@@ -4,6 +4,7 @@ import { focusPageStart, LinkProvider, Section, Shell, themeScript, type LinkCom
 import 'verity-design-system/styles.css';
 import type { Route } from './+types/root';
 import { caseStudies } from './caseStudies';
+import { musingAt } from './musings';
 import { isPlaygroundProject } from './playground/projects';
 import { PAGE_LOADER_WORDS } from './pageLoaderWords';
 import { ResumeDownload } from './resume/ResumeDownload';
@@ -112,33 +113,46 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-// The pages inside a section, one level down: a case study at
+// A section of the site, as the nav and the page loader know it
+type SiteSection = NonNullable<ShellProps['current']>;
+
+// The pages one level down from an address's first part: a case study at
 // /portfolio/<slug> (for a slug with a case-studies/<slug>/index.mdx), a
 // Playground project at /playground/<slug> (for a slug in
-// app/playground/projects.ts), or the Music page at /profile/music. This is
-// the one place that decides it, so a new case study or project is covered as
-// soon as it exists. Each opens in Shell's focused mode, with a back link
-// (see useBackLink). `parent` is its section's page: where the back link goes
-// when there's no page on the site to go back to.
+// app/playground/projects.ts), a musing at /musings/<slug> (for a slug with a
+// musings/<slug>/index.md), or the Music page at /profile/music. This is the
+// one place that decides it, so a new case study, project, or musing is
+// covered as soon as it exists. Each opens in Shell's focused mode, with a
+// back link (see useBackLink).
+// - `section` is the section it counts as, for the nav and the page loader.
+//   Musings are listed on Playground and Shell has no musings section, so
+//   they count as Playground.
+// - `parent` is its section's page: where the back link goes when there's no
+//   page on the site to go back to.
 const SUBPAGES = {
-  portfolio: { isPage: (slug: string) => !!caseStudies[slug], parent: NAV_HREFS.portfolio },
-  playground: { isPage: isPlaygroundProject, parent: NAV_HREFS.playground },
-  profile: { isPage: (slug: string) => `/profile/${slug}` === MUSIC_HREF, parent: NAV_HREFS.profile },
-} satisfies Record<string, { isPage: (slug: string) => boolean; parent: string }>;
+  portfolio: { section: 'portfolio', isPage: (slug: string) => !!caseStudies[slug], parent: NAV_HREFS.portfolio },
+  playground: { section: 'playground', isPage: isPlaygroundProject, parent: NAV_HREFS.playground },
+  musings: { section: 'playground', isPage: (slug: string) => !!musingAt(slug), parent: NAV_HREFS.playground },
+  profile: {
+    section: 'profile',
+    isPage: (slug: string) => `/profile/${slug}` === MUSIC_HREF,
+    parent: NAV_HREFS.profile,
+  },
+} satisfies Record<string, { section: SiteSection; isPage: (slug: string) => boolean; parent: string }>;
 
-// The section of a subpage (above), or undefined for any other address
-function subpageSection(pathname: string) {
+// The subpage (above) at an address, or undefined for any other address
+function subpageAt(pathname: string) {
   const [first, slug, ...rest] = pathname.split('/').filter(Boolean);
   if (!slug || rest.length > 0 || !(first in SUBPAGES)) return undefined;
-  const section = first as keyof typeof SUBPAGES;
-  return SUBPAGES[section].isPage(slug) ? section : undefined;
+  const subpage = SUBPAGES[first as keyof typeof SUBPAGES];
+  return subpage.isPage(slug) ? subpage : undefined;
 }
 
 // A page opened in Shell's focused mode: its section (for the page loader),
 // its parent (where the back link goes when there's no page on the site to go
 // back to), and an optional action for the top-right corner.
 interface FocusedPage {
-  section: keyof typeof SUBPAGES;
+  section: SiteSection;
   parent: string;
   action?: ReactNode;
 }
@@ -158,13 +172,13 @@ const RESUME_PAGE: FocusedPage = {
 // which pages are focused and where their back links fall back to.
 function focusedPage(pathname: string): FocusedPage | undefined {
   if (pathname.replace(/\/+$/, '') === RESUME_PAGE_HREF) return RESUME_PAGE;
-  const section = subpageSection(pathname);
-  return section && { section, parent: SUBPAGES[section].parent };
+  const subpage = subpageAt(pathname);
+  return subpage && { section: subpage.section, parent: subpage.parent };
 }
 
 // Which section an address is in. The front page is the Portfolio, and a
-// focused page (a case study, the résumé, a Playground project, or Music)
-// counts as its section; an address without a page (Page not found) is in
+// focused page (a case study, the résumé, a Playground project, a musing, or
+// Music) counts as its section; an address without a page (Page not found) is in
 // none. The nav marks it as the
 // current page (except on a subpage, which has no nav), and the page loader
 // uses its words.
@@ -262,7 +276,7 @@ function historyIndex() {
   return typeof entry === 'object' && entry !== null && 'idx' in entry && typeof entry.idx === 'number' ? entry.idx : 0;
 }
 
-// Focused pages (case studies, the résumé, Playground projects, and Music)
+// Focused pages (case studies, the résumé, Playground projects, musings, and Music)
 // are for one piece of work, so they use Shell's focused mode: no nav, a back
 // link in the top-left corner (useBackLink), and the page's action, if it has
 // one, in the top-right. Every other page has the nav. Its links change pages in the app

@@ -12,6 +12,11 @@ export default [
   // Every case study, from case-studies/<slug>/index.mdx
   route('portfolio/:slug', 'routes/case-study.tsx'),
   route('playground', 'routes/playground.tsx'),
+  // Musings have no page of their own (they're listed on Playground), so
+  // /musings sends people there
+  route('musings', 'routes/musings-redirect.tsx'),
+  // Every musing, from musings/<slug>/index.md
+  route('musings/:slug', 'routes/musing.tsx'),
   // Every Playground project, each from app/playground/<slug>/route.tsx
   ...PLAYGROUND_PROJECTS.map((slug) => route(`playground/${slug}`, `playground/${slug}/route.tsx`)),
   route('profile', 'routes/profile.tsx'),
