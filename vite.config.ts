@@ -8,8 +8,10 @@ import { remarkProseRuns } from './plugins/remarkProseRuns.ts';
 
 export default defineConfig({
   plugins: [
-    // Case studies: MDX files become React components. Their frontmatter
-    // (the data between --- lines at the top) is exported as `frontmatter`.
+    // Case studies (.mdx) and musings (.md) become React components: .mdx as
+    // MDX, .md as plain Markdown (the plugin's default, format: 'detect').
+    // Their frontmatter (the data between --- lines at the top) is exported
+    // as `frontmatter`. remarkProseRuns skips everything outside case-studies/.
     {
       enforce: 'pre',
       ...mdx({

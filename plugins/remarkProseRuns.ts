@@ -1,7 +1,11 @@
 import type { Root, RootContent } from 'mdast';
 import type { VFile } from 'vfile';
 
-// A build step for case study MDX files. Inside every <Section> and
+// A build step for case study MDX files, and only those: it runs on files in
+// case-studies/ (by the file's path) and skips everything else. An article in
+// musings/ is plain Markdown at the top level, which this step would stop.
+//
+// Inside every <Section> and
 // <TextBlock>, it wraps each run of plain Markdown (headings, paragraphs,
 // lists, quotes) in a <Prose>, and leaves components like MediaText and Grid
 // between them. Section and TextBlock then space those blocks themselves.
@@ -74,8 +78,12 @@ function visit(parent: Parent, file: VFile) {
   }
 }
 
+/** Whether a file is in the case-studies folder, like case-studies/verity/index.mdx */
+const isCaseStudy = (file: VFile) => /(^|\/)case-studies\//.test(file.path);
+
 export function remarkProseRuns() {
   return (tree: Root, file: VFile) => {
+    if (!isCaseStudy(file)) return;
     forbidMarkdown(tree, 'at the top level of the file, outside any <Section>', file);
     visit(tree, file);
   };
