@@ -27,9 +27,9 @@ What I do know is that I want to continue thinking on this and coming up with my
 
 This is just one of many questions I’m struggling with these days. It’s a whole new world. And it’s fun and exciting and scary and unfair all at the same time.
 
-But I do know some things that I care about, feel, or believe in… maybe…
+But I do know some things that I care about, feel, or believe in.
 
-**Technology is always changing and renewing.** Big transitions are painful, but they are inevitable and often lead to good things… I think, haha.
+**Technology is always changing and renewing.** Big transitions are painful, but they are inevitable and often lead to good things.
 
 **I love learning new technology.** I’ve spent 20 years in design trying all the things and it’s been super fun. When I started, I was using Dreamweaver and Flash. Then there was Photoshop, then Sketch, then InVision, then Figma. Now I’m having a blast with Claude Code. I just like it and I want to do it, haha. So how do I do it right?
 
