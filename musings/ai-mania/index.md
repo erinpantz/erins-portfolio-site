@@ -37,7 +37,7 @@ But I do know some things that I care about, feel, or believe in.
 
 **We need to address the risks with real policies and responsibility, but I’m afraid of our ability to do so.** I love listening to smart people talk about it. Shout-out to Casey and Kevin at [Machine Gods](https://www.npr.org/podcasts/g-s1-143588/machine-gods) who I’ve been following from Hard Fork to now, and who make it easy for me to get the latest AI news.
 
-**I’m still going to give Claude access to almost all my accounts because it’s so frickin convenient.** Even with some sense of the risks, I find myself benefiting from its help with admin and reviewing my meeting notes on Drive and my emails. This could be a huge mistake, but I’ll keep it to only my personal accounts and think carefully with each work account… so that’s good right? Haha
+**I’m still going to give Claude access to almost all my accounts because it’s so frickin convenient.** Even with some sense of the risks, I find myself benefiting from its help with admin and reviewing my meeting notes on Drive and my emails. This could be a huge mistake, but I’ll keep it to only my personal accounts and think carefully with each work account… so that’s good right?
 
 I think my overall feeling is summed up well in the movie Charlie Wilson’s War. Actually, I think of this scene all the time for so many reasons, and it’s comforting… “[we’ll see](https://www.youtube.com/watch?v=e2cjVhUrmII)”
 
