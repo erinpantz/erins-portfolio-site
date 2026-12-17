@@ -1,6 +1,11 @@
 ---
 title: AI mania and the fruit of the poisonous tree
 date: 2026-12-10
+banner:
+  video: videos/ai-mania-banner.mp4
+  poster: videos/ai-mania-banner-poster.webp
+  alt: A red apple resting on an open blue hand, crumbling into yellow pixels that drift away on both sides.
+  aspectRatio: "16:9"
 ---
 
 I recently heard an AI expert talk about the concept of “AI mania,” I think that’s what he called it. But I knew before he even said anything what he meant. It’s the state you get in when you start creating with AI and you are almost manic, so extremely excited and productive that you can’t seem to do all of the things you want to do.
