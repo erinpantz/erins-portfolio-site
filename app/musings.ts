@@ -15,6 +15,8 @@ interface MusingFrontmatter {
   date?: unknown;
   /** Optional: the text for its excerpt, instead of the first paragraph */
   excerpt?: unknown;
+  /** Optional: an image or a short video after the header (see MusingBanner) */
+  banner?: unknown;
 }
 
 interface MusingFile {
@@ -22,7 +24,25 @@ interface MusingFile {
   frontmatter?: MusingFrontmatter;
   /** The body's first paragraph, as plain text (plugins/remarkMusing.ts) */
   firstParagraph: string;
+  /**
+   * The published URLs of the files the banner names, by field, if it names
+   * any. plugins/remarkMusing.ts imports them and checks that they're there.
+   */
+  bannerFiles?: Partial<Record<'image' | 'video' | 'poster', string>>;
 }
+
+/** The shapes Verity's Image offers that a banner can use */
+const IMAGE_RATIOS = ['16:9', '3:2', '4:3', '1:1'] as const;
+/** The shapes Verity's Video offers */
+const VIDEO_RATIOS = ['16:9', '3:2', '1:1'] as const;
+
+/**
+ * A musing's banner, with its files' published URLs: an image or a short
+ * video, shown at the column's width between the header and the body
+ */
+export type MusingBanner =
+  | { kind: 'image'; src: string; alt: string; aspectRatio: (typeof IMAGE_RATIOS)[number] }
+  | { kind: 'video'; src: string; poster: string; alt: string; aspectRatio: (typeof VIDEO_RATIOS)[number] };
 
 /** One musing, ready for its page and its ArticleItem */
 export interface Musing {
@@ -31,6 +51,7 @@ export interface Musing {
   title: string;
   date: string;
   excerpt: string;
+  banner?: MusingBanner;
   Body: ComponentType<MDXProps>;
 }
 
@@ -59,12 +80,64 @@ function isRealDate(date: unknown): date is string {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 }
 
+/** Whether a value is a string with more than spaces in it */
+function isText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '';
+}
+
+// A musing's banner from its frontmatter, with the published URLs of its
+// files (plugins/remarkMusing.ts imports them, and stops the build if one
+// isn't there). Both an image and a video, or neither; a video with no
+// poster; no alt; or a shape that kind of media doesn't offer stops the build,
+// with the file in the message.
+function bannerFrom(where: string, banner: unknown, urls: MusingFile['bannerFiles'] = {}): MusingBanner | undefined {
+  if (banner === undefined) return undefined;
+  if (typeof banner !== 'object' || banner === null) {
+    throw new Error(`${where}: banner needs an image or a video, and its alt, on the lines under it.`);
+  }
+  const { image, video, poster, alt, aspectRatio = '16:9' } = banner as Record<string, unknown>;
+  if (image === undefined && video === undefined) {
+    throw new Error(`${where}: the banner needs an image or a video.`);
+  }
+  if (image !== undefined && video !== undefined) {
+    throw new Error(`${where}: the banner has an image and a video. Keep one.`);
+  }
+  const fileAt = (field: 'image' | 'video' | 'poster') => {
+    const url = urls[field];
+    if (!url) throw new Error(`${where}: the banner's ${field} has no file.`);
+    return url;
+  };
+  if (!isText(alt)) {
+    throw new Error(`${where}: the banner needs alt: what the ${image === undefined ? 'video shows happening' : 'image shows'}.`);
+  }
+  if (image !== undefined) {
+    if (!IMAGE_RATIOS.includes(aspectRatio as never)) {
+      throw new Error(`${where}: an image banner's aspectRatio is one of ${IMAGE_RATIOS.join(', ')}, in quotes, like "16:9".`);
+    }
+    return { kind: 'image', src: fileAt('image'), alt, aspectRatio: aspectRatio as (typeof IMAGE_RATIOS)[number] };
+  }
+  if (poster === undefined) {
+    throw new Error(`${where}: a video banner needs a poster, a still of its first frame at the same size.`);
+  }
+  if (!VIDEO_RATIOS.includes(aspectRatio as never)) {
+    throw new Error(`${where}: a video banner's aspectRatio is one of ${VIDEO_RATIOS.join(', ')}, in quotes, like "16:9".`);
+  }
+  return {
+    kind: 'video',
+    src: fileAt('video'),
+    poster: fileAt('poster'),
+    alt,
+    aspectRatio: aspectRatio as (typeof VIDEO_RATIOS)[number],
+  };
+}
+
 // One musing from its file. A missing title, a date that isn't a real
-// YYYY-MM-DD, no excerpt, or a slug a Playground project already uses stops
-// the build, with the file in the message.
+// YYYY-MM-DD, no excerpt, a slug a Playground project already uses, or a
+// banner that isn't right (see bannerFrom) stops the build, with the file in
+// the message.
 function musingFrom(slug: string, file: MusingFile): Musing {
   const where = `musings/${slug}/index.md`;
-  const { title, date, excerpt } = file.frontmatter ?? {};
+  const { title, date, excerpt, banner } = file.frontmatter ?? {};
   if (typeof title !== 'string' || !title.trim()) {
     throw new Error(`${where} needs a title in its frontmatter.`);
   }
@@ -81,7 +154,15 @@ function musingFrom(slug: string, file: MusingFile): Musing {
   if (!text) {
     throw new Error(`${where} has no paragraph for its excerpt. Add one, or an excerpt in its frontmatter.`);
   }
-  return { slug, href: `/musings/${slug}`, title, date, excerpt: text, Body: file.default };
+  return {
+    slug,
+    href: `/musings/${slug}`,
+    title,
+    date,
+    excerpt: text,
+    banner: bannerFrom(where, banner, file.bannerFiles),
+    Body: file.default,
+  };
 }
 
 const files = import.meta.glob<MusingFile>('../musings/*/index.md', { eager: true });

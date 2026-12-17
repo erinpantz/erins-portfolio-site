@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { ArticleHeader, Container, Divider, Link, Prose } from 'verity-design-system';
+import { ArticleHeader, Container, Divider, Image, Link, MediaBlock, Prose, Video } from 'verity-design-system';
 import { musingAt } from '../musings';
 import { NotFound } from '../NotFound';
 import { pageMeta } from '../site';
@@ -32,9 +32,12 @@ function BodyLink({ href, children }: ComponentProps<'a'>) {
 const markdownComponents = { Container, Divider, Prose, a: BodyLink };
 
 // One template for every musing: ArticleHeader (the title, the page's h1, and
-// the date) in a Container, then the body, straight into Main: Containers of
-// Prose in the content column, with Divider Containers between them, spaced by
-// Main's gap. The musing comes from the address: /musings/ai-mania is
+// the date) in a Container; then its banner, if it has one: a MediaBlock at
+// the column's width, in a Container, with an Image (loaded right away, since
+// it's at the top of the page) or a Video (which loops while on screen, and
+// has its own pause button); then the body, straight into Main: Containers of
+// Prose in the content column, with Divider Containers between them. Main's
+// gap spaces them all. The musing comes from the address: /musings/ai-mania is
 // musings/ai-mania/index.md.
 //
 // There's no <article> around the page: Main spaces the blocks directly
@@ -43,12 +46,23 @@ const markdownComponents = { Container, Divider, Prose, a: BodyLink };
 export default function Musing({ params }: Route.ComponentProps) {
   const musing = musingAt(params.slug);
   if (!musing) return <NotFound />;
-  const { title, date, Body } = musing;
+  const { title, date, banner, Body } = musing;
   return (
     <>
       <Container>
         <ArticleHeader heading={title} date={date} />
       </Container>
+      {banner && (
+        <Container>
+          <MediaBlock>
+            {banner.kind === 'video' ? (
+              <Video src={banner.src} poster={banner.poster} alt={banner.alt} aspectRatio={banner.aspectRatio} />
+            ) : (
+              <Image src={banner.src} alt={banner.alt} aspectRatio={banner.aspectRatio} loading="eager" />
+            )}
+          </MediaBlock>
+        </Container>
+      )}
       <Body components={markdownComponents} />
     </>
   );
